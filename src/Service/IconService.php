@@ -35,7 +35,16 @@ class IconService
         $tagName = 'i',
         $type = null
     ) {
-        [$prefix, $icon] = array_pad(explode(AbstractIconManager::LIBRARY_SEPARATOR, $name, 2), 2, '');
+        // A name without a library ("home") has no prefix to read: the whole
+        // name is the icon, and the libraries below are asked in turn. Split
+        // blindly, "home" became the library and the icon was empty, so no
+        // unprefixed name was ever found.
+        if (str_contains($name, AbstractIconManager::LIBRARY_SEPARATOR)) {
+            [$prefix, $icon] = explode(AbstractIconManager::LIBRARY_SEPARATOR, $name, 2);
+        } else {
+            $prefix = null;
+            $icon = $name;
+        }
 
         $lib = $type ?? $prefix;
         $class = trim($class);
@@ -48,7 +57,7 @@ class IconService
 
         // Material Icons
         if (
-            ($this->materialIconManager->getLibraryKey() === $lib || ($lib === null && null === $type))
+            ($this->materialIconManager->getLibraryKey() === $lib || $lib === null)
             && $this->materialIconManager->hasIcon($icon)
         ) {
             return $this->materialIconManager->iconTag($icon, $baseClass, $tagName);
@@ -56,7 +65,7 @@ class IconService
 
         // Font Awesome
         if (
-            ($this->faIconManager->getLibraryKey() === $lib || ($lib === null && null === $type))
+            ($this->faIconManager->getLibraryKey() === $lib || $lib === null)
             && $this->faIconManager->hasIcon($icon)
         ) {
             return $this->faIconManager->iconTag($icon, $baseClass, $tagName);

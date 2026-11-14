@@ -93,15 +93,19 @@ abstract class AbstractIconManager
                 if ($tags->length > 0) {
                     $svg = $tags->item(0);
 
-                    $existingClass = $svg->getAttribute('class');
+                    // The classes the file already carries are kept, apart
+                    // from ours by a space: glued, "foo" and "icon" made one
+                    // class "fooicon" that matched neither.
                     $svg->setAttribute(
                         'class',
-                        $existingClass
-                        . implode(
+                        implode(
                             ' ',
-                            array_merge(
-                                ['icon'],
-                                $classes
+                            array_filter(
+                                array_merge(
+                                    [trim($svg->getAttribute('class')), 'icon'],
+                                    $classes
+                                ),
+                                static fn ($class): bool => (string) $class !== ''
                             )
                         )
                     );
@@ -124,6 +128,13 @@ abstract class AbstractIconManager
      */
     public function iconList(): array
     {
-        return $this->buildIconsList();
+        // The list was built (or read from cache) when the manager was made:
+        // scanning the library again would only find the same files. The
+        // rendered sources kept beside each entry are left out, so the list
+        // reads as it was built.
+        return array_map(
+            static fn (array $icon): array => array_merge($icon, ['content' => null]),
+            $this->icons
+        );
     }
 }
