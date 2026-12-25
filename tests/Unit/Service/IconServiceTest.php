@@ -95,6 +95,44 @@ class IconServiceTest extends TestCase
         $this->assertSame('<i class="icon">nowhere</i>', $this->service->icon('nowhere'));
     }
 
+    /**
+     * A name may be data — the icon chosen for a category, the one a search
+     * result carries — and what comes back is printed as markup.
+     */
+    public function testANameThatIsMarkupIsWrittenAsText(): void
+    {
+        $this->assertSame(
+            '<i class="icon">&lt;img src=x onerror=alert(1)&gt;</i>',
+            $this->service->icon('<img src=x onerror=alert(1)>')
+        );
+    }
+
+    public function testANameDoesNotCloseTheClassItIsWrittenIn(): void
+    {
+        $this->assertSame(
+            '<i class="icon ph-bold ph-x&quot; onmouseover=&quot;alert(1)"></i>',
+            $this->service->icon('ph:bold/x" onmouseover="alert(1)')
+        );
+    }
+
+    public function testTheClassAndTheTagAddNothingOfTheirOwn(): void
+    {
+        $this->assertSame(
+            '<i class="big&quot; onclick=&quot;alert(1) icon material-icons">home</i>',
+            $this->service->icon('home', 'big" onclick="alert(1)')
+        );
+
+        // No tag is named that way: the icon keeps the one it has by default.
+        $this->assertSame(
+            '<i class="icon material-icons">home</i>',
+            $this->service->icon('home', '', 'i onmouseover=alert(1)')
+        );
+        $this->assertSame(
+            '<span class="icon material-icons">home</span>',
+            $this->service->icon('home', '', 'span')
+        );
+    }
+
     public function testSvgClassesAreSeparatedFromTheShippedOnes(): void
     {
         $source = $this->service->iconSource(

@@ -47,12 +47,17 @@ class IconService
         }
 
         $lib = $type ?? $prefix;
-        $class = trim($class);
+        // What comes back is printed as markup, and a name may be data — the
+        // icon chosen for a category, the one a search result carries —: the
+        // class and the name are written as text, and a tag that is no tag
+        // name leaves the default one.
+        $class = self::escape(trim($class));
+        $tagName = preg_match('/^[A-Za-z][A-Za-z0-9-]*$/', (string) $tagName) ? $tagName : 'i';
         $baseClass = $class !== '' ? $class . ' icon' : 'icon';
 
         // Phosphor
         if ($this->phosphorIconManager->getLibraryKey() === $lib) {
-            return $this->phosphorIconManager->iconTag($icon, $baseClass, $tagName);
+            return $this->phosphorIconManager->iconTag(self::escape($icon), $baseClass, $tagName);
         }
 
         // Material Icons
@@ -74,8 +79,13 @@ class IconService
         return
             '<' . $tagName .
             ' class="icon">' .
-            $name .
+            self::escape($name) .
             '</' . $tagName . '>';
+    }
+
+    private static function escape(string $value): string
+    {
+        return htmlspecialchars($value, \ENT_QUOTES | \ENT_SUBSTITUTE, 'UTF-8');
     }
 
     /**
