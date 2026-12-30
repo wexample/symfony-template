@@ -1,6 +1,6 @@
 # symfony_template
 
-Version: 3.0.0
+Version: 3.0.1
 
 Various helpers for Symfony templating
 
